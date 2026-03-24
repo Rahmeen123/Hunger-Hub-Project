@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hunger Hub - Food Ordering & Reservations</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- SPLASH SCREEN -->
+    <section id="splash" class="page">
+      <div class="splash-container">
+        <h1 class="splash-title">Hunger Hub</h1>
+        <p class="splash-subtitle">Delicious Food at Your Doorstep</p>
+        <div class="splash-buttons">
+          <button class="btn btn-primary" onclick="app.goToPage('login')">Get Started</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOGIN SCREEN -->
+    <section id="login" class="page hidden">
+      <div class="card card-auth">
+        <h2>Login to Hunger Hub</h2>
+        <form onsubmit="app.handleLogin(event)">
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="login-email" required placeholder="your@email.com" />
+            <span class="error" id="login-email-err"></span>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="login-password" required placeholder="••••••" />
+            <span class="error" id="login-password-err"></span>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Login</button>
+          <p class="form-switch">Don't have an account? <a href="#" onclick="app.goToPage('register'); return false;">Register</a></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- REGISTRATION SCREEN -->
+    <section id="register" class="page hidden">
+      <div class="card card-auth">
+        <h2>Create Account</h2>
+        <form onsubmit="app.handleRegister(event)">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="register-name" required placeholder="John Doe" />
+            <span class="error" id="register-name-err"></span>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="register-email" required placeholder="your@email.com" />
+            <span class="error" id="register-email-err"></span>
+          </div>
+          <div class="form-group">
+            <label>Password (min 6 chars)</label>
+            <input type="password" id="register-password" required placeholder="••••••" minlength="6" />
+            <span class="error" id="register-password-err"></span>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+          <p class="form-switch">Already have an account? <a href="#" onclick="app.goToPage('login'); return false;">Login</a></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- RESTAURANT LIST -->
+    <section id="restaurants" class="page hidden">
+      <div class="container">
+        <header class="header">
+          <h1>🍽️ Restaurants</h1>
+          <div class="header-actions">
+            <span id="user-welcome"></span>
+            <button class="btn btn-small" onclick="app.handleLogout()">Logout</button>
+          </div>
+        </header>
+        <div class="grid" id="restaurants-grid"></div>
+      </div>
+    </section>
+
+    <!-- MENU ITEMS -->
+    <section id="menu" class="page hidden">
+      <div class="container">
+        <header class="header">
+          <button class="btn btn-small" onclick="app.goToPage('restaurants')">← Back</button>
+          <h1 id="menu-title">Menu</h1>
+          <button class="btn btn-badge" onclick="app.goToPage('cart')">🛒 Cart (<span id="cart-count">0</span>)</button>
+        </header>
+        <div class="grid" id="menu-grid"></div>
+      </div>
+    </section>
+
+    <!-- ITEM DETAILS -->
+    <section id="item-detail" class="page hidden">
+      <div class="container">
+        <button class="btn btn-small" onclick="app.goToPage('menu')">← Back to Menu</button>
+        <div class="item-detail-card">
+          <img id="detail-image" src="" alt="" class="detail-image" />
+          <div class="detail-content">
+            <h1 id="detail-name"></h1>
+            <p id="detail-description" class="detail-description"></p>
+            <div class="detail-price">
+              <span class="price" id="detail-price"></span>
+            </div>
+            <div class="quantity-selector">
+              <button type="button" class="btn btn-sm" onclick="app.decrementQuantity()">−</button>
+              <input type="number" id="detail-quantity" value="1" min="1" readonly />
+              <button type="button" class="btn btn-sm" onclick="app.incrementQuantity()">+</button>
+            </div>
+            <button class="btn btn-primary btn-block" onclick="app.addToCartFromDetail()">Add to Cart</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CART -->
+    <section id="cart" class="page hidden">
+      <div class="container">
+        <header class="header">
+          <button class="btn btn-small" onclick="app.goToPage('menu')">← Back</button>
+          <h1>Shopping Cart</h1>
+        </header>
+        <div id="cart-items" class="cart-container">
+          <!-- Items here -->
+        </div>
+        <div class="cart-summary">
+          <div class="summary-row">
+            <span>Subtotal:</span>
+            <span id="cart-subtotal">$0.00</span>
+          </div>
+          <div class="summary-row">
+            <span>Delivery:</span>
+            <span id="cart-delivery">$2.00</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total:</span>
+            <span id="cart-total">$0.00</span>
+          </div>
+          <button class="btn btn-primary btn-block" onclick="app.goToPage('checkout')">Proceed to Checkout</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHECKOUT / PAYMENT -->
+    <section id="checkout" class="page hidden">
+      <div class="container">
+        <header class="header">
+          <button class="btn btn-small" onclick="app.goToPage('cart')">← Back</button>
+          <h1>Checkout</h1>
+        </header>
+        <div class="card">
+          <h3>Payment Method</h3>
+          <div class="radio-group">
+            <label>
+              <input type="radio" name="payment" value="cash" checked />
+              Cash on Delivery
+            </label>
+            <label>
+              <input type="radio" name="payment" value="card" />
+              Credit/Debit Card
+            </label>
+          </div>
+          <button class="btn btn-primary btn-block" onclick="app.handleCheckout()">Place Order</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ORDER CONFIRMATION -->
+    <section id="confirmation" class="page hidden">
+      <div class="container">
+        <div class="confirmation-card">
+          <div class="confirmation-check">✓</div>
+          <h2>Order Confirmed!</h2>
+          <p id="confirmation-message"></p>
+          <div class="confirmation-details">
+            <p><strong>Order ID:</strong> <span id="confirmation-id"></span></p>
+            <p><strong>Total:</strong> <span id="confirmation-total"></span></p>
+            <p id="confirmation-delivery"></p>
+          </div>
+          <div class="button-group">
+            <button class="btn btn-primary" onclick="app.goToPage('restaurants')">Order More</button>
+            <button class="btn btn-secondary" onclick="app.goToPage('menu')">View Menu</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESERVATION -->
+    <section id="reservation" class="page hidden">
+      <div class="container">
+        <header class="header">
+          <button class="btn btn-small" onclick="app.goToPage('restaurants')">← Back</button>
+          <h1>Reserve a Table</h1>
+        </header>
+        <div class="card">
+          <form onsubmit="app.handleReservation(event)">
+            <div class="form-group">
+              <label>Restaurant</label>
+              <select id="reservation-restaurant" required></select>
+            </div>
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" id="reservation-date" required />
+            </div>
+            <div class="form-group">
+              <label>Time</label>
+              <input type="time" id="reservation-time" required />
+            </div>
+            <div class="form-group">
+              <label>Number of Guests</label>
+              <input type="number" id="reservation-guests" min="1" max="20" value="2" required />
+            </div>
+            <div class="form-group">
+              <label>Name</label>
+              <input type="text" id="reservation-name" required />
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="reservation-email" required />
+            </div>
+            <div class="form-group">
+              <label>Phone</label>
+              <input type="tel" id="reservation-phone" required />
+            </div>
+            <div class="form-group">
+              <label>Special Notes (optional)</label>
+              <textarea id="reservation-notes" rows="3"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Confirm Reservation</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESERVATION CONFIRMATION -->
+    <section id="reservation-confirmation" class="page hidden">
+      <div class="container">
+        <div class="confirmation-card">
+          <div class="confirmation-check">✓</div>
+          <h2>Reservation Confirmed!</h2>
+          <p>Your table has been reserved.</p>
+          <div class="confirmation-details">
+            <p><strong>Reservation ID:</strong> <span id="res-confirmation-id"></span></p>
+            <p><strong>Date:</strong> <span id="res-confirmation-date"></span></p>
+            <p><strong>Time:</strong> <span id="res-confirmation-time"></span></p>
+            <p><strong>Guests:</strong> <span id="res-confirmation-guests"></span></p>
+          </div>
+          <p style="color: #f39c12; font-weight: bold; margin-top: 20px;">
+            ⏰ Auto-cancel in <span id="countdown">10:00</span>
+          </p>
+          <div class="button-group">
+            <button class="btn btn-primary" onclick="app.goToPage('restaurants')">Back to Restaurants</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
